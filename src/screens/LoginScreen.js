@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icone from '../components/Icone';
 import CustomButton from '../components/CustomButton';
@@ -44,7 +53,15 @@ export default function LoginScreen() {
         <Text style={styles.subtituloTopo}>Entre para continuar</Text>
       </View>
 
-      <View style={styles.corpo}>
+      {/* Formulário rola e sobe com o teclado, sem cobrir os campos */}
+      <KeyboardAvoidingView
+        style={styles.corpo}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+      <ScrollView
+        contentContainerStyle={styles.corpoConteudo}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.rotulo}>Quem está usando?</Text>
 
         <OpcaoAcesso
@@ -99,7 +116,8 @@ export default function LoginScreen() {
             {erroSenha ? <Text style={styles.erro}>{erroSenha}</Text> : null}
           </View>
         )}
-      </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
 
       <View style={styles.rodape}>
         <CustomButton
@@ -140,14 +158,14 @@ const styles = StyleSheet.create({
   },
   topo: {
     alignItems: 'center',
-    paddingTop: 36,
-    paddingBottom: 40,
+    paddingTop: 20,
+    paddingBottom: 24,
     paddingHorizontal: ESPACO,
   },
   logo: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     backgroundColor: cores.primaria,
     borderWidth: 4,
     borderColor: cores.destaque,
@@ -172,8 +190,11 @@ const styles = StyleSheet.create({
     backgroundColor: cores.fundo,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
+  },
+  corpoConteudo: {
     padding: 24,
     paddingTop: 28,
+    paddingBottom: 28,
   },
   rotulo: {
     fontSize: 14,
@@ -293,6 +314,7 @@ const styles = StyleSheet.create({
   rodape: {
     backgroundColor: cores.fundo,
     paddingHorizontal: 24,
+    paddingTop: 12,
     paddingBottom: 16,
   },
 });
