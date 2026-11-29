@@ -44,6 +44,14 @@ export default function HomeScreen({ navigation }) {
   // Cabeçalho da lista: saudação + categorias macro + categorias micro
   const cabecalho = (
     <View>
+      <View style={styles.banner}>
+        <Text style={styles.bannerEmoji}>☕</Text>
+        <View style={styles.bannerTextos}>
+          <Text style={styles.bannerTitulo}>Café fresquinho na sua porta</Text>
+          <Text style={styles.bannerSubtitulo}>Grãos torrados na casa, feitos na hora.</Text>
+        </View>
+      </View>
+
       <Text style={styles.saudacao}>Olá! 👋</Text>
       <Text style={styles.pergunta}>O que vai pedir hoje?</Text>
 
@@ -129,6 +137,31 @@ const styles = StyleSheet.create({
     // Cada linha do grid tem 2 cards: um encostado em cada lado,
     // e o espaço que sobra fica no meio
     justifyContent: 'space-between',
+  },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: ESPACO,
+    backgroundColor: cores.primaria,
+    borderRadius: 20,
+    padding: ESPACO,
+  },
+  bannerEmoji: {
+    fontSize: 42,
+    marginRight: 14,
+  },
+  bannerTextos: {
+    flex: 1,
+  },
+  bannerTitulo: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: cores.branco,
+  },
+  bannerSubtitulo: {
+    marginTop: 3,
+    fontSize: 13,
+    color: cores.destaque,
   },
   saudacao: {
     marginTop: ESPACO,
