@@ -109,7 +109,7 @@ export default function SuggestionsScreen({ navigation }) {
     if (erro) {
       return (
         <StatusMessage
-          emoji="📡"
+          icone="cloud-offline-outline"
           titulo="Não foi possível carregar"
           mensagem={erro}
           textoBotao="Tentar novamente"
@@ -133,7 +133,7 @@ export default function SuggestionsScreen({ navigation }) {
         }
         ListEmptyComponent={
           <StatusMessage
-            emoji="🔍"
+            icone="search-outline"
             titulo="Nenhum item encontrado"
             mensagem="Tente buscar por outra palavra."
           />

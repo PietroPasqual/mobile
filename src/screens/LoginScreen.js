@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Icone from '../components/Icone';
 import CustomButton from '../components/CustomButton';
 import { SENHA_ADMIN, useSessao } from '../context/SessaoContext';
 import { cores, ESPACO } from '../theme/colors';
@@ -38,7 +39,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.tela}>
       <View style={styles.topo}>
         <View style={styles.logo}>
-          <Text style={styles.logoEmoji}>☕</Text>
+          <Icone nome="cafe" tamanho={42} cor={cores.destaque} />
         </View>
         <Text style={styles.nomeApp}>Grão Café</Text>
         <Text style={styles.subtituloTopo}>Entre para continuar</Text>
@@ -48,14 +49,14 @@ export default function LoginScreen() {
         <Text style={styles.rotulo}>Quem está usando?</Text>
 
         <OpcaoAcesso
-          emoji="🛒"
+          icone="cart-outline"
           titulo="Cliente"
           descricao="Ver o cardápio, montar o carrinho e acompanhar pedidos."
           ativo={escolhido === 'cliente'}
           onPress={() => trocarPapel('cliente')}
         />
         <OpcaoAcesso
-          emoji="🛠️"
+          icone="construct-outline"
           titulo="Administrador"
           descricao="Gerenciar as sugestões cadastradas na API."
           ativo={escolhido === 'admin'}
@@ -100,14 +101,14 @@ export default function LoginScreen() {
 }
 
 // Cartão grande de escolha de acesso
-function OpcaoAcesso({ emoji, titulo, descricao, ativo, onPress }) {
+function OpcaoAcesso({ icone, titulo, descricao, ativo, onPress }) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.opcao, ativo && styles.opcaoAtiva, pressed && styles.pressionado]}
     >
       <View style={[styles.opcaoIcone, ativo && styles.opcaoIconeAtivo]}>
-        <Text style={styles.opcaoEmoji}>{emoji}</Text>
+        <Icone nome={icone} tamanho={26} cor={ativo ? cores.primaria : cores.textoSuave} />
       </View>
       <View style={styles.opcaoTextos}>
         <Text style={styles.opcaoTitulo}>{titulo}</Text>
@@ -141,9 +142,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logoEmoji: {
-    fontSize: 38,
-  },
+
   nomeApp: {
     marginTop: 12,
     fontSize: 24,
@@ -203,9 +202,7 @@ const styles = StyleSheet.create({
   opcaoIconeAtivo: {
     backgroundColor: cores.card,
   },
-  opcaoEmoji: {
-    fontSize: 26,
-  },
+
   opcaoTextos: {
     flex: 1,
     marginLeft: 12,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import Icone from '../components/Icone';
 import ProductCard from '../components/ProductCard';
 import StatusMessage from '../components/StatusMessage';
 import { useCarrinho } from '../context/CarrinhoContext';
@@ -38,7 +39,7 @@ export default function HomeScreen({ navigation }) {
       {/* Cartão da cafeteria */}
       <View style={styles.loja}>
         <View style={styles.lojaLogo}>
-          <Text style={styles.lojaLogoEmoji}>☕</Text>
+          <Icone nome="cafe" tamanho={28} cor={cores.branco} />
         </View>
         <View style={styles.lojaTextos}>
           <Text style={styles.lojaNome}>Grão Café</Text>
@@ -60,7 +61,9 @@ export default function HomeScreen({ navigation }) {
               onPress={() => selecionarMacro(item.id)}
               style={[styles.pilula, ativa && styles.pilulaAtiva]}
             >
-              <Text style={styles.pilulaEmoji}>{item.emoji}</Text>
+              <View style={styles.pilulaIconeEspaco}>
+                <Icone nome={item.icone} tamanho={16} cor={ativa ? cores.branco : cores.primaria} />
+              </View>
               <Text style={[styles.pilulaTexto, ativa && styles.pilulaTextoAtivo]}>{item.nome}</Text>
             </Pressable>
           );
@@ -111,7 +114,7 @@ export default function HomeScreen({ navigation }) {
           { paddingBottom: itens.length > 0 ? 110 : ESPACO },
         ]}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={<StatusMessage emoji="🤷" titulo="Nenhum item nesta categoria" />}
+        ListEmptyComponent={<StatusMessage icone="search-outline" titulo="Nenhum item nesta categoria" />}
         renderItem={({ item }) => (
           <ProductCard
             nome={item.nome}
@@ -211,8 +214,7 @@ const styles = StyleSheet.create({
     backgroundColor: cores.primaria,
     borderColor: cores.primaria,
   },
-  pilulaEmoji: {
-    fontSize: 15,
+  pilulaIconeEspaco: {
     marginRight: 6,
   },
   pilulaTexto: {

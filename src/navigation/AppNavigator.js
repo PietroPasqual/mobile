@@ -2,6 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import Icone from '../components/Icone';
 import { useCarrinho } from '../context/CarrinhoContext';
 import { useSessao } from '../context/SessaoContext';
 import CarrinhoScreen from '../screens/CarrinhoScreen';
@@ -17,9 +18,9 @@ import { cores } from '../theme/colors';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-// Ícone das abas feito com emoji (fica mais apagado quando a aba não está ativa)
-function IconeAba({ emoji, focado }) {
-  return <Text style={[styles.icone, !focado && styles.iconeInativo]}>{emoji}</Text>;
+// Ícone da aba: versão preenchida quando ativa e contorno quando inativa
+function IconeAba({ nome, focado }) {
+  return <Icone nome={focado ? nome : `${nome}-outline`} tamanho={24} cor={focado ? cores.primaria : cores.textoSuave} />;
 }
 
 // Botão "Sair" no canto do cabeçalho das abas
@@ -49,7 +50,7 @@ function AbasCliente() {
         component={HomeScreen}
         options={{
           title: 'Cardápio',
-          tabBarIcon: ({ focused }) => <IconeAba emoji="☕" focado={focused} />,
+          tabBarIcon: ({ focused }) => <IconeAba nome="cafe" focado={focused} />,
         }}
       />
       <Tab.Screen
@@ -57,7 +58,7 @@ function AbasCliente() {
         component={CarrinhoScreen}
         options={{
           title: 'Carrinho',
-          tabBarIcon: ({ focused }) => <IconeAba emoji="🛒" focado={focused} />,
+          tabBarIcon: ({ focused }) => <IconeAba nome="cart" focado={focused} />,
           tabBarBadge: quantidadeTotal > 0 ? quantidadeTotal : undefined,
         }}
       />
@@ -66,7 +67,7 @@ function AbasCliente() {
         component={PedidosScreen}
         options={{
           title: 'Meus pedidos',
-          tabBarIcon: ({ focused }) => <IconeAba emoji="📋" focado={focused} />,
+          tabBarIcon: ({ focused }) => <IconeAba nome="receipt" focado={focused} />,
         }}
       />
     </Tab.Navigator>
@@ -82,7 +83,7 @@ function AbasAdmin() {
         component={SuggestionsScreen}
         options={{
           title: 'Sugestões',
-          tabBarIcon: ({ focused }) => <IconeAba emoji="💬" focado={focused} />,
+          tabBarIcon: ({ focused }) => <IconeAba nome="chatbubbles" focado={focused} />,
         }}
       />
       <Tab.Screen
@@ -90,7 +91,7 @@ function AbasAdmin() {
         component={RegisterScreen}
         options={{
           title: 'Cadastrar',
-          tabBarIcon: ({ focused }) => <IconeAba emoji="➕" focado={focused} />,
+          tabBarIcon: ({ focused }) => <IconeAba nome="add-circle" focado={focused} />,
         }}
       />
     </Tab.Navigator>

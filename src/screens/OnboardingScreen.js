@@ -1,13 +1,14 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Icone from '../components/Icone';
 import CustomButton from '../components/CustomButton';
 import { cores } from '../theme/colors';
 
 // Destaques mostrados em linha embaixo do subtítulo
 const destaques = [
-  { id: '1', emoji: '🛵', texto: 'Entrega rápida' },
-  { id: '2', emoji: '🌱', texto: 'Grãos especiais' },
-  { id: '3', emoji: '🥐', texto: 'Feito na hora' },
+  { id: '1', icone: 'bicycle-outline', texto: 'Entrega rápida' },
+  { id: '2', icone: 'leaf-outline', texto: 'Grãos especiais' },
+  { id: '3', icone: 'flame-outline', texto: 'Feito na hora' },
 ];
 
 // Tela 1 — Boas-vindas / Onboarding
@@ -24,7 +25,7 @@ export default function OnboardingScreen({ navigation }) {
           e permite rolar em telas pequenas, sem cortar nada */}
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.logo}>
-          <Text style={styles.logoEmoji}>☕</Text>
+          <Icone nome="cafe" tamanho={64} cor={cores.branco} />
         </View>
 
         <Text style={styles.titulo}>Bem-vindo!</Text>
@@ -36,7 +37,7 @@ export default function OnboardingScreen({ navigation }) {
         <View style={styles.destaques}>
           {destaques.map((item) => (
             <View key={item.id} style={styles.destaque}>
-              <Text style={styles.destaqueEmoji}>{item.emoji}</Text>
+              <Icone nome={item.icone} tamanho={26} />
               <Text style={styles.destaqueTexto}>{item.texto}</Text>
             </View>
           ))}
@@ -75,9 +76,7 @@ const styles = StyleSheet.create({
     borderWidth: 6,
     borderColor: cores.destaque,
   },
-  logoEmoji: {
-    fontSize: 64,
-  },
+
   titulo: {
     fontSize: 32,
     fontWeight: '800',
@@ -110,8 +109,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
   },
-  destaqueEmoji: {
-    fontSize: 26,
+  destaqueIcone: {
+    marginBottom: 2,
   },
   destaqueTexto: {
     marginTop: 6,

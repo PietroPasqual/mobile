@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
+import Icone from '../components/Icone';
 import ModalAviso from '../components/ModalAviso';
 import { useCarrinho } from '../context/CarrinhoContext';
 import { categoriasMicro } from '../data/cardapio';
@@ -80,11 +81,11 @@ export default function DetailScreen({ route, navigation }) {
           <Text style={styles.tituloSecao}>Quantidade</Text>
           <View style={styles.quantidade}>
             <Pressable style={styles.botaoQtd} onPress={diminuir}>
-              <Text style={styles.botaoQtdTexto}>−</Text>
+              <Icone nome="remove" tamanho={20} />
             </Pressable>
             <Text style={styles.qtdTexto}>{quantidade}</Text>
             <Pressable style={styles.botaoQtd} onPress={aumentar}>
-              <Text style={styles.botaoQtdTexto}>+</Text>
+              <Icone nome="add" tamanho={20} />
             </Pressable>
           </View>
         </View>
@@ -105,7 +106,7 @@ export default function DetailScreen({ route, navigation }) {
 
       <ModalAviso
         visivel={modalVisivel}
-        emoji="🛒"
+        icone="cart-outline"
         titulo="Adicionado ao carrinho!"
         mensagem={`${quantidade > 1 ? "Itens" : "Item"} de ${produto.nome} foi para o seu carrinho.`}
         botoes={[

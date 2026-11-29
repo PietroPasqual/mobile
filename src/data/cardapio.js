@@ -6,10 +6,10 @@ const foto = (id) => `https://images.unsplash.com/photo-${id}?w=600&q=80`;
 
 // Categorias macro (lista horizontal de cima)
 export const categoriasMacro = [
-  { id: 'quentes', nome: 'Quentes', emoji: '☕' },
-  { id: 'geladas', nome: 'Geladas', emoji: '🧊' },
-  { id: 'salgados', nome: 'Salgados', emoji: '🥪' },
-  { id: 'doces', nome: 'Doces', emoji: '🍰' },
+  { id: 'quentes', nome: 'Quentes', icone: 'cafe' },
+  { id: 'geladas', nome: 'Geladas', icone: 'snow' },
+  { id: 'salgados', nome: 'Salgados', icone: 'fast-food' },
+  { id: 'doces', nome: 'Doces', icone: 'ice-cream' },
 ];
 
 // Categorias micro: cada uma aponta para a sua macro pelo campo macroId

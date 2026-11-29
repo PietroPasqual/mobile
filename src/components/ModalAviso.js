@@ -1,19 +1,24 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { cores } from '../theme/colors';
+import Icone from './Icone';
 
 // Caixa de aviso do próprio app (no lugar do Alert nativo).
 // Funciona igual no celular e na web, e segue a identidade visual do app.
 // Props:
 //  - visivel: mostra ou esconde
-//  - emoji, titulo, mensagem: conteúdo
+//  - icone (nome do Ionicons), titulo, mensagem: conteúdo
 //  - botoes: lista de { texto, onPress, secundario? }
 //  - onFechar: chamado ao tocar fora da caixa (Android: botão voltar)
-export default function ModalAviso({ visivel, emoji, titulo, mensagem, botoes = [], onFechar }) {
+export default function ModalAviso({ visivel, icone, titulo, mensagem, botoes = [], onFechar }) {
   return (
     <Modal visible={visivel} transparent animationType="fade" onRequestClose={onFechar}>
       <View style={styles.fundo}>
         <View style={styles.caixa}>
-          {emoji ? <Text style={styles.emoji}>{emoji}</Text> : null}
+          {icone ? (
+            <View style={styles.circulo}>
+              <Icone nome={icone} tamanho={36} />
+            </View>
+          ) : null}
           <Text style={styles.titulo}>{titulo}</Text>
           {mensagem ? <Text style={styles.mensagem}>{mensagem}</Text> : null}
 
@@ -53,9 +58,14 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
   },
-  emoji: {
-    fontSize: 44,
-    marginBottom: 8,
+  circulo: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: cores.fundo,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
   },
   titulo: {
     fontSize: 20,
