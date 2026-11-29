@@ -1,91 +1,92 @@
 import { useState } from 'react';
-import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import CategoryItem from '../components/CategoryItem';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import ProductCard from '../components/ProductCard';
 import StatusMessage from '../components/StatusMessage';
+import { useCarrinho } from '../context/CarrinhoContext';
 import { categoriasMacro, categoriasMicro, produtos } from '../data/cardapio';
 import { cores, ESPACO } from '../theme/colors';
+import { formatarPreco } from '../utils/formatarPreco';
 
-// Tela 2 — Home (cardápio)
+// Tela 2 — Home (cardápio): grid de 2 colunas com filtros macro/micro
 export default function HomeScreen({ navigation }) {
-  // Categoria macro selecionada (começa em "Quentes")
   const [macroSelecionada, setMacroSelecionada] = useState(categoriasMacro[0].id);
-  // Categoria micro selecionada (null = "Todos" da macro atual)
   const [microSelecionada, setMicroSelecionada] = useState(null);
+  const { itens, total, quantidadeTotal, adicionar } = useCarrinho();
+  const alturaAbas = useBottomTabBarHeight();
 
-  // Largura da tela: usada para calcular o tamanho de cada card do grid
   const { width } = useWindowDimensions();
   // 2 colunas: tira o espaço das laterais e o espaço do meio, divide por 2
   const larguraCard = (width - ESPACO * 3) / 2;
 
-  // ---------- FILTROS ----------
-  // 1) Micros que pertencem à macro escolhida
+  // Micros que pertencem à macro escolhida
   const microsDaMacro = categoriasMicro.filter((micro) => micro.macroId === macroSelecionada);
 
-  // 2) Produtos exibidos no grid
+  // Produtos exibidos no grid
   const produtosFiltrados = produtos.filter((produto) => {
-    if (microSelecionada) {
-      // Uma micro específica foi escolhida: mostra só os produtos dela
-      return produto.microId === microSelecionada;
-    }
-    // "Todos": mostra os produtos de qualquer micro da macro escolhida
+    if (microSelecionada) return produto.microId === microSelecionada;
     return microsDaMacro.some((micro) => micro.id === produto.microId);
   });
 
   function selecionarMacro(id) {
     setMacroSelecionada(id);
-    setMicroSelecionada(null); // ao trocar a macro, volta para "Todos"
+    setMicroSelecionada(null);
   }
 
-  function abrirDetalhe(produto) {
-    navigation.navigate('Detalhe', { produto });
-  }
-
-  // Cabeçalho da lista: saudação + categorias macro + categorias micro
   const cabecalho = (
     <View>
-      <View style={styles.banner}>
-        <Text style={styles.bannerEmoji}>☕</Text>
-        <View style={styles.bannerTextos}>
-          <Text style={styles.bannerTitulo}>Café fresquinho na sua porta</Text>
-          <Text style={styles.bannerSubtitulo}>Grãos torrados na casa, feitos na hora.</Text>
+      {/* Cartão da cafeteria */}
+      <View style={styles.loja}>
+        <View style={styles.lojaLogo}>
+          <Text style={styles.lojaLogoEmoji}>☕</Text>
+        </View>
+        <View style={styles.lojaTextos}>
+          <Text style={styles.lojaNome}>Grão Café</Text>
+          <Text style={styles.lojaDescricao}>Cafés especiais, lanches e doces feitos na hora</Text>
         </View>
       </View>
 
-      <Text style={styles.saudacao}>Olá! 👋</Text>
-      <Text style={styles.pergunta}>O que vai pedir hoje?</Text>
-
-      <Text style={styles.secao}>Categorias</Text>
+      {/* Categorias principais em pílulas */}
       <FlatList
         data={categoriasMacro}
         keyExtractor={(item) => item.id}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.listaHorizontal}
-        renderItem={({ item }) => (
-          <CategoryItem
-            nome={item.nome}
-            emoji={item.emoji}
-            selecionado={item.id === macroSelecionada}
-            onPress={() => selecionarMacro(item.id)}
-          />
-        )}
+        contentContainerStyle={styles.pilulas}
+        renderItem={({ item }) => {
+          const ativa = item.id === macroSelecionada;
+          return (
+            <Pressable
+              onPress={() => selecionarMacro(item.id)}
+              style={[styles.pilula, ativa && styles.pilulaAtiva]}
+            >
+              <Text style={styles.pilulaEmoji}>{item.emoji}</Text>
+              <Text style={[styles.pilulaTexto, ativa && styles.pilulaTextoAtivo]}>{item.nome}</Text>
+            </Pressable>
+          );
+        }}
       />
 
+      {/* Subcategorias com linha embaixo da ativa */}
       <FlatList
         data={[{ id: 'todos', nome: 'Todos' }, ...microsDaMacro]}
         keyExtractor={(item) => item.id}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[styles.listaHorizontal, styles.listaMicro]}
+        contentContainerStyle={styles.subcategorias}
         renderItem={({ item }) => {
           const ehTodos = item.id === 'todos';
+          const ativa = ehTodos ? microSelecionada === null : item.id === microSelecionada;
           return (
-            <CategoryItem
-              nome={item.nome}
-              selecionado={ehTodos ? microSelecionada === null : item.id === microSelecionada}
+            <Pressable
               onPress={() => setMicroSelecionada(ehTodos ? null : item.id)}
-            />
+              style={styles.subcategoria}
+            >
+              <Text style={[styles.subcategoriaTexto, ativa && styles.subcategoriaTextoAtiva]}>
+                {item.nome}
+              </Text>
+              <View style={[styles.subcategoriaLinha, ativa && styles.subcategoriaLinhaAtiva]} />
+            </Pressable>
           );
         }}
       />
@@ -104,22 +105,40 @@ export default function HomeScreen({ navigation }) {
         numColumns={2}
         ListHeaderComponent={cabecalho}
         columnWrapperStyle={styles.linhaGrid}
-        contentContainerStyle={styles.conteudo}
+        contentContainerStyle={[
+          styles.conteudo,
+          // Espaço extra no fim da lista para a barra do carrinho não cobrir o último item
+          { paddingBottom: itens.length > 0 ? 110 : ESPACO },
+        ]}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <StatusMessage emoji="🤷" titulo="Nenhum item nesta categoria" />
-        }
+        ListEmptyComponent={<StatusMessage emoji="🤷" titulo="Nenhum item nesta categoria" />}
         renderItem={({ item }) => (
           <ProductCard
             nome={item.nome}
+            descricao={item.descricao}
             preco={item.preco}
             precoPromocional={item.precoPromocional}
             imagem={item.imagem}
             largura={larguraCard}
-            onPress={() => abrirDetalhe(item)}
+            onPress={() => navigation.navigate('Detalhe', { produto: item })}
+            onAdicionar={() => adicionar(item, 1)}
           />
         )}
       />
+
+      {/* Barra fixa do carrinho: aparece quando há itens */}
+      {quantidadeTotal > 0 && (
+        <Pressable
+          onPress={() => navigation.navigate('Carrinho')}
+          style={[styles.barraCarrinho, { bottom: alturaAbas + 8 }]}
+        >
+          <View style={styles.barraContador}>
+            <Text style={styles.barraContadorTexto}>{quantidadeTotal}</Text>
+          </View>
+          <Text style={styles.barraTexto}>Ver carrinho</Text>
+          <Text style={styles.barraTotal}>{formatarPreco(total)}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -131,65 +150,151 @@ const styles = StyleSheet.create({
   },
   conteudo: {
     paddingHorizontal: ESPACO,
-    paddingBottom: ESPACO,
   },
   linhaGrid: {
-    // Cada linha do grid tem 2 cards: um encostado em cada lado,
-    // e o espaço que sobra fica no meio
     justifyContent: 'space-between',
   },
-  banner: {
+  loja: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: cores.card,
+    borderRadius: 18,
+    padding: 14,
     marginTop: ESPACO,
+    marginBottom: 16,
+    shadowColor: cores.primariaEscura,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  lojaLogo: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
     backgroundColor: cores.primaria,
-    borderRadius: 20,
-    padding: ESPACO,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  bannerEmoji: {
-    fontSize: 42,
-    marginRight: 14,
+  lojaLogoEmoji: {
+    fontSize: 26,
   },
-  bannerTextos: {
+  lojaTextos: {
     flex: 1,
+    marginLeft: 12,
   },
-  bannerTitulo: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: cores.branco,
-  },
-  bannerSubtitulo: {
-    marginTop: 3,
-    fontSize: 13,
-    color: cores.destaque,
-  },
-  saudacao: {
-    marginTop: ESPACO,
-    fontSize: 15,
-    color: cores.textoSuave,
-  },
-  pergunta: {
-    fontSize: 24,
+  lojaNome: {
+    fontSize: 18,
     fontWeight: '800',
     color: cores.texto,
   },
-  secao: {
-    marginTop: 18,
-    marginBottom: 10,
-    fontSize: 16,
+  lojaDescricao: {
+    marginTop: 2,
+    fontSize: 13,
+    color: cores.textoSuave,
+  },
+  pilulas: {
+    paddingRight: ESPACO,
+    gap: 8,
+  },
+  pilula: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 22,
+    backgroundColor: cores.card,
+    borderWidth: 1,
+    borderColor: cores.borda,
+  },
+  pilulaAtiva: {
+    backgroundColor: cores.primaria,
+    borderColor: cores.primaria,
+  },
+  pilulaEmoji: {
+    fontSize: 15,
+    marginRight: 6,
+  },
+  pilulaTexto: {
+    fontSize: 14,
     fontWeight: '700',
     color: cores.texto,
   },
-  listaHorizontal: {
-    paddingRight: ESPACO,
+  pilulaTextoAtivo: {
+    color: cores.branco,
   },
-  listaMicro: {
-    marginTop: 12,
+  subcategorias: {
+    marginTop: 16,
+    paddingRight: ESPACO,
+    gap: 18,
+  },
+  subcategoria: {
+    alignItems: 'center',
+  },
+  subcategoriaTexto: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: cores.textoSuave,
+  },
+  subcategoriaTextoAtiva: {
+    color: cores.texto,
+    fontWeight: '800',
+  },
+  subcategoriaLinha: {
+    marginTop: 6,
+    height: 3,
+    width: '100%',
+    borderRadius: 2,
+    backgroundColor: 'transparent',
+  },
+  subcategoriaLinhaAtiva: {
+    backgroundColor: cores.primaria,
   },
   contador: {
     marginTop: 16,
     marginBottom: 12,
     fontSize: 13,
     color: cores.textoSuave,
+  },
+  barraCarrinho: {
+    position: 'absolute',
+    left: ESPACO,
+    right: ESPACO,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: cores.primaria,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    shadowColor: cores.primariaEscura,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
+  barraContador: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: cores.destaque,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  barraContadorTexto: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: cores.primariaEscura,
+  },
+  barraTexto: {
+    flex: 1,
+    marginLeft: 12,
+    fontSize: 16,
+    fontWeight: '800',
+    color: cores.branco,
+  },
+  barraTotal: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: cores.branco,
   },
 });

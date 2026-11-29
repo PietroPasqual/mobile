@@ -2,13 +2,23 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { cores } from '../theme/colors';
 import { formatarPreco } from '../utils/formatarPreco';
 
-// Card de produto usado no grid de 2 colunas da Home.
+// Card de produto do grid de 2 colunas da Home.
+// Toque no card abre o detalhe; o botão "+" adiciona 1 unidade direto ao carrinho.
 // Props:
-//  - nome, preco, imagem: dados do produto
-//  - precoPromocional: se existir, mostra o badge "Promoção" e o preço riscado
-//  - largura: largura do card, calculada na Home a partir do tamanho da tela
-//  - onPress: função chamada ao tocar no card
-export default function ProductCard({ nome, preco, precoPromocional, imagem, largura, onPress }) {
+//  - nome, preco, precoPromocional, imagem, descricao: dados do produto
+//  - largura: largura do card, calculada na Home
+//  - onPress: abre o detalhe
+//  - onAdicionar: adiciona 1 unidade ao carrinho
+export default function ProductCard({
+  nome,
+  preco,
+  precoPromocional,
+  imagem,
+  descricao,
+  largura,
+  onPress,
+  onAdicionar,
+}) {
   const emPromocao = precoPromocional != null;
 
   return (
@@ -16,27 +26,43 @@ export default function ProductCard({ nome, preco, precoPromocional, imagem, lar
       onPress={onPress}
       style={({ pressed }) => [styles.card, { width: largura }, pressed && styles.pressionado]}
     >
-      <Image source={{ uri: imagem }} style={[styles.imagem, { height: largura * 0.85 }]} />
-
-      {emPromocao && (
-        <View style={styles.badge}>
-          <Text style={styles.badgeTexto}>Promoção</Text>
-        </View>
-      )}
+      <View>
+        <Image source={{ uri: imagem }} style={[styles.imagem, { height: largura * 0.72 }]} />
+        {emPromocao && (
+          <View style={styles.badge}>
+            <Text style={styles.badgeTexto}>Promoção</Text>
+          </View>
+        )}
+      </View>
 
       <View style={styles.info}>
-        <Text style={styles.nome} numberOfLines={2}>
+        <Text style={styles.nome} numberOfLines={1}>
           {nome}
         </Text>
+        <Text style={styles.descricao} numberOfLines={2}>
+          {descricao}
+        </Text>
 
-        {emPromocao ? (
-          <View style={styles.linhaPreco}>
-            <Text style={styles.precoPromocional}>{formatarPreco(precoPromocional)}</Text>
-            <Text style={styles.precoAntigo}>{formatarPreco(preco)}</Text>
+        <View style={styles.rodape}>
+          <View>
+            {emPromocao && <Text style={styles.precoAntigo}>{formatarPreco(preco)}</Text>}
+            <Text style={[styles.preco, emPromocao && styles.precoPromocional]}>
+              {formatarPreco(emPromocao ? precoPromocional : preco)}
+            </Text>
           </View>
-        ) : (
-          <Text style={styles.preco}>{formatarPreco(preco)}</Text>
-        )}
+
+          <Pressable
+            onPress={(evento) => {
+              // Impede que o toque no "+" também abra o detalhe
+              evento.stopPropagation?.();
+              onAdicionar();
+            }}
+            hitSlop={8}
+            style={({ pressed }) => [styles.botaoAdd, pressed && styles.pressionado]}
+          >
+            <Text style={styles.botaoAddTexto}>+</Text>
+          </Pressable>
+        </View>
       </View>
     </Pressable>
   );
@@ -45,64 +71,82 @@ export default function ProductCard({ nome, preco, precoPromocional, imagem, lar
 const styles = StyleSheet.create({
   card: {
     backgroundColor: cores.card,
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: cores.borda,
+    shadowColor: cores.primariaEscura,
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   pressionado: {
-    opacity: 0.85,
+    opacity: 0.9,
   },
   imagem: {
     width: '100%',
-    backgroundColor: cores.borda, // cor de fundo enquanto a foto carrega
+    backgroundColor: cores.borda,
   },
   badge: {
     position: 'absolute',
-    top: 10,
-    left: 10,
+    top: 8,
+    left: 8,
     backgroundColor: cores.promocao,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
   badgeTexto: {
     color: cores.branco,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '800',
   },
   info: {
     padding: 12,
   },
   nome: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '800',
     color: cores.texto,
-    minHeight: 40, // reserva 2 linhas para os cards ficarem alinhados
   },
-  linhaPreco: {
-    // Preço promocional e preço antigo lado a lado
+  descricao: {
+    marginTop: 3,
+    fontSize: 12,
+    lineHeight: 16,
+    color: cores.textoSuave,
+    minHeight: 32,
+  },
+  rodape: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    flexWrap: 'wrap',
-    marginTop: 6,
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    marginTop: 8,
   },
   preco: {
-    marginTop: 6,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
     color: cores.primaria,
   },
   precoPromocional: {
-    fontSize: 17,
-    fontWeight: '800',
     color: cores.promocao,
-    marginRight: 6,
   },
   precoAntigo: {
-    fontSize: 13,
+    fontSize: 12,
     color: cores.textoSuave,
     textDecorationLine: 'line-through',
+  },
+  botaoAdd: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: cores.primaria,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  botaoAddTexto: {
+    color: cores.branco,
+    fontSize: 22,
+    lineHeight: 24,
+    fontWeight: '700',
   },
 });
