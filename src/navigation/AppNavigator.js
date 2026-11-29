@@ -1,9 +1,13 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { useCarrinho } from '../context/CarrinhoContext';
+import { useSessao } from '../context/SessaoContext';
+import CarrinhoScreen from '../screens/CarrinhoScreen';
 import DetailScreen from '../screens/DetailScreen';
 import HomeScreen from '../screens/HomeScreen';
+import LoginScreen from '../screens/LoginScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import SuggestionsScreen from '../screens/SuggestionsScreen';
@@ -17,6 +21,16 @@ function IconeAba({ emoji, focado }) {
   return <Text style={[styles.icone, !focado && styles.iconeInativo]}>{emoji}</Text>;
 }
 
+// Botão "Sair" no canto do cabeçalho das abas
+function BotaoSair() {
+  const { sair } = useSessao();
+  return (
+    <Pressable onPress={sair} style={styles.botaoSair}>
+      <Text style={styles.botaoSairTexto}>Sair</Text>
+    </Pressable>
+  );
+}
+
 const cabecalho = {
   headerStyle: { backgroundColor: cores.fundo },
   headerTintColor: cores.primariaEscura,
@@ -24,18 +38,11 @@ const cabecalho = {
   headerShadowVisible: false,
 };
 
-// Abas de baixo: Cardápio (Home), Sugestões (API) e Cadastrar
-function AbasPrincipais() {
+// Abas do CLIENTE: cardápio, carrinho (com contador) e saída
+function AbasCliente() {
+  const { quantidadeTotal } = useCarrinho();
   return (
-    <Tab.Navigator
-      screenOptions={{
-        ...cabecalho,
-        tabBarActiveTintColor: cores.primaria,
-        tabBarInactiveTintColor: cores.textoSuave,
-        tabBarStyle: styles.barraAbas,
-        tabBarLabelStyle: styles.textoAba,
-      }}
-    >
+    <Tab.Navigator screenOptions={estiloAbas}>
       <Tab.Screen
         name="Home"
         component={HomeScreen}
@@ -44,6 +51,23 @@ function AbasPrincipais() {
           tabBarIcon: ({ focused }) => <IconeAba emoji="☕" focado={focused} />,
         }}
       />
+      <Tab.Screen
+        name="Carrinho"
+        component={CarrinhoScreen}
+        options={{
+          title: 'Carrinho',
+          tabBarIcon: ({ focused }) => <IconeAba emoji="🛒" focado={focused} />,
+          tabBarBadge: quantidadeTotal > 0 ? quantidadeTotal : undefined,
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+// Abas do ADMINISTRADOR: lista da API (editar/excluir) e cadastro
+function AbasAdmin() {
+  return (
+    <Tab.Navigator screenOptions={estiloAbas}>
       <Tab.Screen
         name="Sugestoes"
         component={SuggestionsScreen}
@@ -64,26 +88,33 @@ function AbasPrincipais() {
   );
 }
 
-// Pilha de telas: Onboarding -> Principal (abas) -> Detalhe
+// Navegação: sem login => Onboarding/Login. Com login => abas do papel escolhido.
+// Quando o usuário sai (papel volta a null), o app volta sozinho para o Login.
 export default function AppNavigator() {
+  const { papel } = useSessao();
+
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Onboarding" screenOptions={cabecalho}>
-        <Stack.Screen
-          name="Onboarding"
-          component={OnboardingScreen}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Principal"
-          component={AbasPrincipais}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Detalhe"
-          component={DetailScreen}
-          options={{ title: 'Detalhe', headerBackTitle: 'Voltar' }}
-        />
+      <Stack.Navigator screenOptions={cabecalho}>
+        {papel === null ? (
+          <>
+            <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Entrar' }} />
+          </>
+        ) : (
+          <>
+            <Stack.Screen
+              name="Principal"
+              component={papel === 'admin' ? AbasAdmin : AbasCliente}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="Detalhe"
+              component={DetailScreen}
+              options={{ title: 'Detalhe', headerBackTitle: 'Voltar' }}
+            />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -104,4 +135,22 @@ const styles = StyleSheet.create({
   textoAba: {
     fontWeight: '600',
   },
+  botaoSair: {
+    marginRight: 16,
+  },
+  botaoSairTexto: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: cores.primaria,
+  },
 });
+
+// Fica no fim do arquivo porque usa "styles" (que só existe depois de criado)
+const estiloAbas = {
+  ...cabecalho,
+  tabBarActiveTintColor: cores.primaria,
+  tabBarInactiveTintColor: cores.textoSuave,
+  tabBarStyle: styles.barraAbas,
+  tabBarLabelStyle: styles.textoAba,
+  headerRight: () => <BotaoSair />,
+};

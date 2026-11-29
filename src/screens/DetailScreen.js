@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
+import { useCarrinho } from '../context/CarrinhoContext';
 import { categoriasMicro } from '../data/cardapio';
 import { cores, ESPACO } from '../theme/colors';
 import { formatarPreco } from '../utils/formatarPreco';
@@ -21,6 +22,7 @@ export default function DetailScreen({ route, navigation }) {
   const { produto } = route.params;
   const [quantidade, setQuantidade] = useState(1);
   const { width } = useWindowDimensions();
+  const { adicionar } = useCarrinho();
 
   // Coloca o nome do produto no título do cabeçalho
   useEffect(() => {
@@ -41,13 +43,18 @@ export default function DetailScreen({ route, navigation }) {
     setQuantidade((atual) => atual + 1);
   }
 
-  function comprar() {
+  function adicionarAoCarrinho() {
+    adicionar(produto, quantidade);
+    setQuantidade(1);
     Alert.alert(
-      'Item comprado! ☕',
-      `${quantidade}x ${produto.nome} adicionado ao seu pedido.\nTotal: ${formatarPreco(total)}`,
+      'Adicionado ao carrinho! 🛒',
+      `${quantidade}x ${produto.nome} foi para o seu carrinho.`,
       [
         { text: 'Continuar comprando', onPress: () => navigation.goBack() },
-        { text: 'OK' },
+        {
+          text: 'Ver carrinho',
+          onPress: () => navigation.navigate('Principal', { screen: 'Carrinho' }),
+        },
       ]
     );
   }
@@ -98,7 +105,11 @@ export default function DetailScreen({ route, navigation }) {
           <Text style={styles.totalLabel}>Total</Text>
           <Text style={styles.totalValor}>{formatarPreco(total)}</Text>
         </View>
-        <CustomButton titulo="Comprar" onPress={comprar} style={styles.botaoComprar} />
+        <CustomButton
+          titulo="Adicionar ao carrinho"
+          onPress={adicionarAoCarrinho}
+          style={styles.botaoComprar}
+        />
       </View>
     </SafeAreaView>
   );
