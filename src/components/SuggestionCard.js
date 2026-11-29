@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cores } from '../theme/colors';
+import Icone from './Icone';
 
 // Card de um item da lista da API (tela Sugestões).
 // Props:
@@ -22,10 +23,12 @@ export default function SuggestionCard({ titulo, descricao, etiqueta, novo, onEd
 
       <View style={styles.acoes}>
         <Pressable onPress={onEditar} style={styles.acao} hitSlop={8}>
-          <Text style={styles.acaoTexto}>✏️ Editar</Text>
+          <Icone nome="create-outline" tamanho={16} />
+          <Text style={styles.acaoTexto}> Editar</Text>
         </Pressable>
         <Pressable onPress={onExcluir} style={styles.acao} hitSlop={8}>
-          <Text style={[styles.acaoTexto, styles.acaoPerigo]}>🗑️ Excluir</Text>
+          <Icone nome="trash-outline" tamanho={16} cor={cores.perigo} />
+          <Text style={[styles.acaoTexto, styles.acaoPerigo]}> Excluir</Text>
         </Pressable>
       </View>
     </View>

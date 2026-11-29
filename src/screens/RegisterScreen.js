@@ -171,7 +171,7 @@ export default function RegisterScreen({ route, navigation }) {
             <CategoryItem
               key={item.id}
               nome={item.nome}
-              emoji={item.emoji}
+              icone={item.icone}
               selecionado={categoria === item.nome}
               onPress={() => setCategoria(item.nome)}
             />

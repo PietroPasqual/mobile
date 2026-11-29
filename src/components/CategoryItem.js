@@ -1,13 +1,14 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cores } from '../theme/colors';
+import Icone from './Icone';
 
 // "Chip" de categoria, usado na Home (macro e micro) e no Cadastro.
 // Props:
 //  - nome: texto da categoria
-//  - emoji: ícone opcional antes do nome
+//  - icone: nome do Ionicons mostrado antes do texto (opcional)
 //  - selecionado: true quando é a categoria ativa (muda a cor)
 //  - onPress: função chamada ao tocar
-export default function CategoryItem({ nome, emoji, selecionado = false, onPress }) {
+export default function CategoryItem({ nome, icone, selecionado = false, onPress }) {
   return (
     <Pressable
       onPress={onPress}
@@ -17,7 +18,11 @@ export default function CategoryItem({ nome, emoji, selecionado = false, onPress
         pressed && styles.pressionado,
       ]}
     >
-      {emoji ? <Text style={styles.emoji}>{emoji}</Text> : null}
+      {icone ? (
+        <View style={styles.iconeEspaco}>
+          <Icone nome={icone} tamanho={16} cor={selecionado ? cores.branco : cores.primaria} />
+        </View>
+      ) : null}
       <Text style={[styles.texto, selecionado && styles.textoSelecionado]}>{nome}</Text>
     </Pressable>
   );
@@ -43,8 +48,7 @@ const styles = StyleSheet.create({
   pressionado: {
     opacity: 0.7,
   },
-  emoji: {
-    fontSize: 16,
+  iconeEspaco: {
     marginRight: 6,
   },
   texto: {

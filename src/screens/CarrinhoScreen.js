@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Icone from '../components/Icone';
 import CustomButton from '../components/CustomButton';
 import ModalAviso from '../components/ModalAviso';
 import StatusMessage from '../components/StatusMessage';
@@ -58,7 +59,7 @@ export default function CarrinhoScreen({ navigation }) {
     <>
       <ModalAviso
         visivel={confirmarVisivel}
-        emoji="🧾"
+        icone="receipt-outline"
         titulo="Confirmar pedido?"
         mensagem={`Total de ${formatarPreco(total)}, entregue em ${endereco.rua}, ${endereco.numero} (${endereco.bairro}).`}
         botoes={[
@@ -70,7 +71,7 @@ export default function CarrinhoScreen({ navigation }) {
 
       <ModalAviso
         visivel={sucessoVisivel}
-        emoji="☕"
+        icone="cafe-outline"
         titulo="Pedido feito!"
         mensagem="Seu pedido foi registrado. Você pode acompanhar na aba Pedidos."
         botoes={[
@@ -92,7 +93,7 @@ export default function CarrinhoScreen({ navigation }) {
     return (
       <SafeAreaView style={styles.tela} edges={['top']}>
         <StatusMessage
-          emoji="🛒"
+          icone="cart-outline"
           titulo="Seu carrinho está vazio"
           mensagem="Escolha um item no cardápio e toque em Adicionar ao carrinho."
         />
@@ -115,15 +116,18 @@ export default function CarrinhoScreen({ navigation }) {
 
               <View style={styles.controles}>
                 <Pressable style={styles.botaoQtd} onPress={() => alterarQuantidade(produto.id, -1)}>
-                  <Text style={styles.botaoQtdTexto}>−</Text>
+                  <Icone nome="remove" tamanho={16} />
                 </Pressable>
                 <Text style={styles.qtd}>{quantidade}</Text>
                 <Pressable style={styles.botaoQtd} onPress={() => alterarQuantidade(produto.id, 1)}>
-                  <Text style={styles.botaoQtdTexto}>+</Text>
+                  <Icone nome="add" tamanho={16} />
                 </Pressable>
 
                 <Pressable onPress={() => remover(produto.id)} style={styles.remover}>
-                  <Text style={styles.removerTexto}>Remover</Text>
+                  <View style={styles.removerLinha}>
+                    <Icone nome="trash-outline" tamanho={14} cor={cores.perigo} />
+                    <Text style={styles.removerTexto}> Remover</Text>
+                  </View>
                 </Pressable>
               </View>
             </View>
@@ -287,6 +291,10 @@ const styles = StyleSheet.create({
   },
   remover: {
     marginLeft: 'auto',
+  },
+  removerLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   removerTexto: {
     fontSize: 13,

@@ -17,7 +17,7 @@ export default function PedidosScreen() {
         contentContainerStyle={styles.conteudo}
         ListEmptyComponent={
           <StatusMessage
-            emoji="📋"
+            icone="receipt-outline"
             titulo="Nenhum pedido ainda"
             mensagem="Quando você finalizar uma compra, ela aparece aqui."
           />
