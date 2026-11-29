@@ -10,6 +10,7 @@ import DetailScreen from '../screens/DetailScreen';
 import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
+import PerfilScreen from '../screens/PerfilScreen';
 import PedidosScreen from '../screens/PedidosScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import SuggestionsScreen from '../screens/SuggestionsScreen';
@@ -70,6 +71,14 @@ function AbasCliente() {
           tabBarIcon: ({ focused }) => <IconeAba nome="receipt" focado={focused} />,
         }}
       />
+      <Tab.Screen
+        name="Perfil"
+        component={PerfilScreen}
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ focused }) => <IconeAba nome="person" focado={focused} />,
+        }}
+      />
     </Tab.Navigator>
   );
 }
@@ -92,6 +101,14 @@ function AbasAdmin() {
         options={{
           title: 'Cadastrar',
           tabBarIcon: ({ focused }) => <IconeAba nome="add-circle" focado={focused} />,
+        }}
+      />
+      <Tab.Screen
+        name="Perfil"
+        component={PerfilScreen}
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ focused }) => <IconeAba nome="person" focado={focused} />,
         }}
       />
     </Tab.Navigator>
