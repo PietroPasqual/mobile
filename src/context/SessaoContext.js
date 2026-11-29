@@ -1,19 +1,21 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
-// Sessão: diz quem está usando o app.
-// papel = null (ninguém logado) | 'cliente' | 'admin'
-// Cada papel enxerga abas diferentes (ver AppNavigator).
+// Sessão: guarda a conta que entrou (ou null, se ninguém entrou).
+// papel = null | 'cliente' | 'admin' — cada papel enxerga abas diferentes (ver AppNavigator).
 const SessaoContext = createContext(null);
 
-// Senha do modo administrador.
-// ATENÇÃO: o app não tem servidor de login. Essa senha fica no código e serve
-// só para separar as telas nesta atividade. Não é segurança de verdade.
-export const SENHA_ADMIN = 'grao123';
-
 export function SessaoProvider({ children }) {
-  const [papel, setPapel] = useState(null);
+  const [conta, setConta] = useState(null);
 
-  const valor = useMemo(() => ({ papel, entrar: setPapel, sair: () => setPapel(null) }), [papel]);
+  const valor = useMemo(
+    () => ({
+      conta,
+      papel: conta ? conta.papel : null,
+      entrar: setConta,
+      sair: () => setConta(null),
+    }),
+    [conta]
+  );
 
   return <SessaoContext.Provider value={valor}>{children}</SessaoContext.Provider>;
 }

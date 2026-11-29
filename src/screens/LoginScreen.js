@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icone from '../components/Icone';
 import CustomButton from '../components/CustomButton';
-import { SENHA_ADMIN, useSessao } from '../context/SessaoContext';
+import { useSessao } from '../context/SessaoContext';
+import { encontrarConta } from '../data/contas';
 import { cores, ESPACO } from '../theme/colors';
 
 // Tela de entrada: o usuário escolhe se é cliente ou administrador.
@@ -11,6 +12,7 @@ import { cores, ESPACO } from '../theme/colors';
 export default function LoginScreen() {
   const { entrar } = useSessao();
   const [escolhido, setEscolhido] = useState(null); // 'cliente' | 'admin'
+  const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erroSenha, setErroSenha] = useState('');
@@ -21,19 +23,16 @@ export default function LoginScreen() {
   }
 
   function confirmar() {
-    if (escolhido === 'cliente') {
-      entrar('cliente');
-      return;
-    }
-    if (senha === SENHA_ADMIN) {
-      entrar('admin');
+    const conta = encontrarConta(escolhido, usuario, senha);
+    if (conta) {
+      entrar(conta);
     } else {
-      setErroSenha('Senha incorreta. Tente de novo.');
+      setErroSenha('Usuário ou senha incorretos.');
     }
   }
 
-  // Quem escolheu admin precisa digitar a senha antes de continuar
-  const podeEntrar = escolhido === 'cliente' || (escolhido === 'admin' && senha.length > 0);
+  // Precisa escolher o tipo de acesso e preencher usuário e senha
+  const podeEntrar = escolhido !== null && usuario.trim().length > 0 && senha.length > 0;
 
   return (
     <SafeAreaView style={styles.tela}>
@@ -63,9 +62,22 @@ export default function LoginScreen() {
           onPress={() => trocarPapel('admin')}
         />
 
-        {escolhido === 'admin' && (
+        {escolhido !== null && (
           <View style={styles.blocoSenha}>
-            <Text style={styles.rotulo}>Senha de administrador</Text>
+            <Text style={styles.rotulo}>Usuário</Text>
+            <TextInput
+              value={usuario}
+              onChangeText={(texto) => {
+                setUsuario(texto);
+                setErroSenha('');
+              }}
+              placeholder="Digite seu usuário"
+              placeholderTextColor={cores.textoSuave}
+              autoCapitalize="none"
+              style={[styles.campoLinha, styles.campoUsuario]}
+            />
+
+            <Text style={[styles.rotulo, styles.rotuloSenha]}>Senha</Text>
             <View style={[styles.campoLinha, erroSenha && styles.campoErro]}>
               <TextInput
                 value={senha}
@@ -73,7 +85,7 @@ export default function LoginScreen() {
                   setSenha(texto);
                   setErroSenha('');
                 }}
-                placeholder="Digite a senha"
+                placeholder="Digite sua senha"
                 placeholderTextColor={cores.textoSuave}
                 secureTextEntry={!mostrarSenha}
                 autoCapitalize="none"
@@ -91,7 +103,7 @@ export default function LoginScreen() {
 
       <View style={styles.rodape}>
         <CustomButton
-          titulo={escolhido === 'admin' ? 'Entrar como administrador' : 'Entrar'}
+          titulo="Entrar"
           onPress={confirmar}
           desabilitado={!podeEntrar}
         />
@@ -239,6 +251,15 @@ const styles = StyleSheet.create({
   },
   blocoSenha: {
     marginTop: 8,
+  },
+  campoUsuario: {
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: cores.texto,
+  },
+  rotuloSenha: {
+    marginTop: 14,
   },
   campoLinha: {
     flexDirection: 'row',
