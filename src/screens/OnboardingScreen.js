@@ -13,9 +13,9 @@ const destaques = [
 // Tela 1 — Boas-vindas / Onboarding
 export default function OnboardingScreen({ navigation }) {
   function comecar() {
-    // replace: troca a tela atual pela Principal, assim o botão "voltar"
+    // replace: troca a tela atual pelo Login, assim o botão "voltar"
     // do Android não retorna para o onboarding
-    navigation.replace('Principal');
+    navigation.replace('Login');
   }
 
   return (
