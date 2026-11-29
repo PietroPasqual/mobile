@@ -1,30 +1,53 @@
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
 import StatusMessage from '../components/StatusMessage';
 import { precoDoProduto, useCarrinho } from '../context/CarrinhoContext';
+import { usePedidos } from '../context/PedidosContext';
 import { cores, ESPACO } from '../theme/colors';
 import { formatarPreco } from '../utils/formatarPreco';
 
-// Tela do carrinho (aba do cliente): ajusta quantidades e finaliza o pedido
-export default function CarrinhoScreen() {
+// Tela do carrinho (aba do cliente): itens, endereço de entrega e finalização do pedido
+export default function CarrinhoScreen({ navigation }) {
   const { itens, total, alterarQuantidade, remover, limpar } = useCarrinho();
+  const { endereco, salvarEndereco, registrarPedido } = usePedidos();
+  const [erros, setErros] = useState({});
+
+  function mudarCampo(campo, texto) {
+    salvarEndereco((atual) => ({ ...atual, [campo]: texto }));
+    // Some o erro do campo assim que o usuário começa a digitar nele
+    setErros((atuais) => ({ ...atuais, [campo]: undefined }));
+  }
+
+  function validarEndereco() {
+    const novosErros = {};
+    if (!endereco.rua.trim()) novosErros.rua = 'Informe a rua.';
+    if (!endereco.numero.trim()) novosErros.numero = 'Informe o número.';
+    if (!endereco.bairro.trim()) novosErros.bairro = 'Informe o bairro.';
+    setErros(novosErros);
+    return Object.keys(novosErros).length === 0;
+  }
 
   function finalizar() {
-    Alert.alert(
-      'Confirmar pedido?',
-      `Total de ${formatarPreco(total)}.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Confirmar',
-          onPress: () => {
-            limpar();
-            Alert.alert('Pedido feito! ☕', 'Seu pedido foi registrado. Obrigado pela compra!');
-          },
+    if (!validarEndereco()) {
+      Alert.alert('Endereço incompleto', 'Preencha rua, número e bairro para entregar o pedido.');
+      return;
+    }
+    Alert.alert('Confirmar pedido?', `Total de ${formatarPreco(total)}, entregue em ${endereco.rua}, ${endereco.numero}.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Confirmar',
+        onPress: () => {
+          registrarPedido({ itens, total, endereco });
+          limpar();
+          Alert.alert('Pedido feito! ☕', 'Você pode acompanhar o pedido na aba Pedidos.', [
+            { text: 'Ver pedidos', onPress: () => navigation.navigate('Pedidos') },
+            { text: 'OK' },
+          ]);
         },
-      ]
-    );
+      },
+    ]);
   }
 
   if (itens.length === 0) {
@@ -41,9 +64,10 @@ export default function CarrinhoScreen() {
 
   return (
     <SafeAreaView style={styles.tela} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.lista}>
+      <ScrollView contentContainerStyle={styles.conteudo}>
+        <Text style={styles.tituloSecao}>Seus itens</Text>
         {itens.map(({ produto, quantidade }) => (
-          <View key={produto.id} style={styles.linha}>
+          <View key={produto.id} style={styles.cartao}>
             <Image source={{ uri: produto.imagem }} style={styles.imagem} />
 
             <View style={styles.info}>
@@ -68,6 +92,46 @@ export default function CarrinhoScreen() {
             <Text style={styles.subtotal}>{formatarPreco(precoDoProduto(produto) * quantidade)}</Text>
           </View>
         ))}
+
+        <Text style={styles.tituloSecao}>Endereço de entrega</Text>
+        <View style={styles.cartao}>
+          <View style={styles.formulario}>
+            <Campo
+              rotulo="Rua"
+              valor={endereco.rua}
+              onChangeText={(t) => mudarCampo('rua', t)}
+              erro={erros.rua}
+              placeholder="Ex.: Rua das Flores"
+            />
+            <View style={styles.linhaCampos}>
+              <View style={styles.metade}>
+                <Campo
+                  rotulo="Número"
+                  valor={endereco.numero}
+                  onChangeText={(t) => mudarCampo('numero', t)}
+                  erro={erros.numero}
+                  placeholder="123"
+                  teclado="numeric"
+                />
+              </View>
+              <View style={styles.metade}>
+                <Campo
+                  rotulo="Bairro"
+                  valor={endereco.bairro}
+                  onChangeText={(t) => mudarCampo('bairro', t)}
+                  erro={erros.bairro}
+                  placeholder="Centro"
+                />
+              </View>
+            </View>
+            <Campo
+              rotulo="Complemento (opcional)"
+              valor={endereco.complemento}
+              onChangeText={(t) => mudarCampo('complemento', t)}
+              placeholder="Apto, bloco, referência"
+            />
+          </View>
+        </View>
       </ScrollView>
 
       <View style={styles.rodape}>
@@ -81,26 +145,57 @@ export default function CarrinhoScreen() {
   );
 }
 
+// Campo de texto com rótulo e mensagem de erro opcional
+function Campo({ rotulo, valor, onChangeText, erro, placeholder, teclado }) {
+  return (
+    <View style={styles.campoGrupo}>
+      <Text style={styles.rotulo}>{rotulo}</Text>
+      <TextInput
+        value={valor}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={cores.textoSuave}
+        keyboardType={teclado}
+        style={[styles.campo, erro && styles.campoErro]}
+      />
+      {erro ? <Text style={styles.erro}>{erro}</Text> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
     backgroundColor: cores.fundo,
   },
-  lista: {
+  conteudo: {
     padding: ESPACO,
+    paddingBottom: ESPACO * 2,
   },
-  linha: {
+  tituloSecao: {
+    marginTop: 4,
+    marginBottom: 10,
+    fontSize: 18,
+    fontWeight: '800',
+    color: cores.texto,
+  },
+  cartao: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: cores.card,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 12,
     marginBottom: 12,
+    shadowColor: cores.primariaEscura,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   imagem: {
-    width: 72,
-    height: 72,
-    borderRadius: 12,
+    width: 76,
+    height: 76,
+    borderRadius: 14,
     backgroundColor: cores.borda,
   },
   info: {
@@ -155,6 +250,43 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
     color: cores.primaria,
+  },
+  formulario: {
+    flex: 1,
+  },
+  linhaCampos: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  metade: {
+    flex: 1,
+  },
+  campoGrupo: {
+    marginBottom: 12,
+  },
+  rotulo: {
+    marginBottom: 4,
+    fontSize: 13,
+    fontWeight: '600',
+    color: cores.texto,
+  },
+  campo: {
+    backgroundColor: cores.fundo,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: cores.texto,
+  },
+  campoErro: {
+    borderColor: cores.perigo,
+  },
+  erro: {
+    marginTop: 4,
+    fontSize: 12,
+    color: cores.perigo,
   },
   rodape: {
     flexDirection: 'row',

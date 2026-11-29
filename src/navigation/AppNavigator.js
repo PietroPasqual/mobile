@@ -9,6 +9,7 @@ import DetailScreen from '../screens/DetailScreen';
 import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
+import PedidosScreen from '../screens/PedidosScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import SuggestionsScreen from '../screens/SuggestionsScreen';
 import { cores } from '../theme/colors';
@@ -58,6 +59,14 @@ function AbasCliente() {
           title: 'Carrinho',
           tabBarIcon: ({ focused }) => <IconeAba emoji="🛒" focado={focused} />,
           tabBarBadge: quantidadeTotal > 0 ? quantidadeTotal : undefined,
+        }}
+      />
+      <Tab.Screen
+        name="Pedidos"
+        component={PedidosScreen}
+        options={{
+          title: 'Meus pedidos',
+          tabBarIcon: ({ focused }) => <IconeAba emoji="📋" focado={focused} />,
         }}
       />
     </Tab.Navigator>
