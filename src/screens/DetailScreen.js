@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
+import ModalAviso from '../components/ModalAviso';
 import { useCarrinho } from '../context/CarrinhoContext';
 import { categoriasMicro } from '../data/cardapio';
 import { cores, ESPACO } from '../theme/colors';
@@ -23,6 +23,7 @@ export default function DetailScreen({ route, navigation }) {
   const [quantidade, setQuantidade] = useState(1);
   const { width } = useWindowDimensions();
   const { adicionar } = useCarrinho();
+  const [modalVisivel, setModalVisivel] = useState(false);
 
   // Coloca o nome do produto no título do cabeçalho
   useEffect(() => {
@@ -46,17 +47,7 @@ export default function DetailScreen({ route, navigation }) {
   function adicionarAoCarrinho() {
     adicionar(produto, quantidade);
     setQuantidade(1);
-    Alert.alert(
-      'Adicionado ao carrinho! 🛒',
-      `${quantidade}x ${produto.nome} foi para o seu carrinho.`,
-      [
-        { text: 'Continuar comprando', onPress: () => navigation.goBack() },
-        {
-          text: 'Ver carrinho',
-          onPress: () => navigation.navigate('Principal', { screen: 'Carrinho' }),
-        },
-      ]
-    );
+    setModalVisivel(true);
   }
 
   return (
@@ -111,6 +102,18 @@ export default function DetailScreen({ route, navigation }) {
           style={styles.botaoComprar}
         />
       </View>
+
+      <ModalAviso
+        visivel={modalVisivel}
+        emoji="🛒"
+        titulo="Adicionado ao carrinho!"
+        mensagem={`${quantidade > 1 ? "Itens" : "Item"} de ${produto.nome} foi para o seu carrinho.`}
+        botoes={[
+          { texto: "Ver carrinho", onPress: () => { setModalVisivel(false); navigation.navigate("Principal", { screen: "Carrinho" }); } },
+          { texto: "Continuar comprando", secundario: true, onPress: () => { setModalVisivel(false); navigation.goBack(); } },
+        ]}
+        onFechar={() => setModalVisivel(false)}
+      />
     </SafeAreaView>
   );
 }

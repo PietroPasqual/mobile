@@ -108,7 +108,7 @@ export default function AppNavigator() {
         {papel === null ? (
           <>
             <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ headerShown: false }} />
-            <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Entrar' }} />
+            <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
           </>
         ) : (
           <>
