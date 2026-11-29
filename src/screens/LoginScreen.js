@@ -1,16 +1,23 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
 import { SENHA_ADMIN, useSessao } from '../context/SessaoContext';
 import { cores, ESPACO } from '../theme/colors';
 
 // Tela de entrada: o usuário escolhe se é cliente ou administrador.
-// Cliente: entra direto. Administrador: precisa da senha.
+// Cliente entra direto. Administrador precisa da senha.
 export default function LoginScreen() {
   const { entrar } = useSessao();
   const [escolhido, setEscolhido] = useState(null); // 'cliente' | 'admin'
   const [senha, setSenha] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [erroSenha, setErroSenha] = useState('');
+
+  function trocarPapel(papel) {
+    setEscolhido(papel);
+    setErroSenha('');
+  }
 
   function confirmar() {
     if (escolhido === 'cliente') {
@@ -20,118 +27,253 @@ export default function LoginScreen() {
     if (senha === SENHA_ADMIN) {
       entrar('admin');
     } else {
-      Alert.alert('Senha incorreta', 'Verifique a senha de administrador.');
+      setErroSenha('Senha incorreta. Tente de novo.');
     }
   }
 
+  // Quem escolheu admin precisa digitar a senha antes de continuar
+  const podeEntrar = escolhido === 'cliente' || (escolhido === 'admin' && senha.length > 0);
+
   return (
     <SafeAreaView style={styles.tela}>
-      <View style={styles.conteudo}>
-        <Text style={styles.titulo}>Como você quer entrar?</Text>
+      <View style={styles.topo}>
+        <View style={styles.logo}>
+          <Text style={styles.logoEmoji}>☕</Text>
+        </View>
+        <Text style={styles.nomeApp}>Grão Café</Text>
+        <Text style={styles.subtituloTopo}>Entre para continuar</Text>
+      </View>
 
-        <Pressable
-          onPress={() => setEscolhido('cliente')}
-          style={[styles.opcao, escolhido === 'cliente' && styles.opcaoAtiva]}
-        >
-          <Text style={styles.opcaoEmoji}>🛒</Text>
-          <View style={styles.opcaoTextos}>
-            <Text style={styles.opcaoTitulo}>Sou cliente</Text>
-            <Text style={styles.opcaoDescricao}>Ver o cardápio, escolher e comprar.</Text>
-          </View>
-        </Pressable>
+      <View style={styles.corpo}>
+        <Text style={styles.rotulo}>Quem está usando?</Text>
 
-        <Pressable
-          onPress={() => setEscolhido('admin')}
-          style={[styles.opcao, escolhido === 'admin' && styles.opcaoAtiva]}
-        >
-          <Text style={styles.opcaoEmoji}>🛠️</Text>
-          <View style={styles.opcaoTextos}>
-            <Text style={styles.opcaoTitulo}>Sou administrador</Text>
-            <Text style={styles.opcaoDescricao}>Gerenciar as sugestões da API.</Text>
-          </View>
-        </Pressable>
+        <OpcaoAcesso
+          emoji="🛒"
+          titulo="Cliente"
+          descricao="Ver o cardápio, montar o carrinho e acompanhar pedidos."
+          ativo={escolhido === 'cliente'}
+          onPress={() => trocarPapel('cliente')}
+        />
+        <OpcaoAcesso
+          emoji="🛠️"
+          titulo="Administrador"
+          descricao="Gerenciar as sugestões cadastradas na API."
+          ativo={escolhido === 'admin'}
+          onPress={() => trocarPapel('admin')}
+        />
 
         {escolhido === 'admin' && (
-          <TextInput
-            value={senha}
-            onChangeText={setSenha}
-            placeholder="Senha de administrador"
-            secureTextEntry
-            style={styles.campo}
-            placeholderTextColor={cores.textoSuave}
-          />
+          <View style={styles.blocoSenha}>
+            <Text style={styles.rotulo}>Senha de administrador</Text>
+            <View style={[styles.campoLinha, erroSenha && styles.campoErro]}>
+              <TextInput
+                value={senha}
+                onChangeText={(texto) => {
+                  setSenha(texto);
+                  setErroSenha('');
+                }}
+                placeholder="Digite a senha"
+                placeholderTextColor={cores.textoSuave}
+                secureTextEntry={!mostrarSenha}
+                autoCapitalize="none"
+                style={styles.campo}
+                onSubmitEditing={confirmar}
+              />
+              <Pressable onPress={() => setMostrarSenha((v) => !v)} hitSlop={10}>
+                <Text style={styles.mostrar}>{mostrarSenha ? 'Ocultar' : 'Mostrar'}</Text>
+              </Pressable>
+            </View>
+            {erroSenha ? <Text style={styles.erro}>{erroSenha}</Text> : null}
+          </View>
         )}
       </View>
 
       <View style={styles.rodape}>
         <CustomButton
-          titulo="Entrar"
+          titulo={escolhido === 'admin' ? 'Entrar como administrador' : 'Entrar'}
           onPress={confirmar}
-          desabilitado={escolhido === null}
+          desabilitado={!podeEntrar}
         />
       </View>
     </SafeAreaView>
   );
 }
 
+// Cartão grande de escolha de acesso
+function OpcaoAcesso({ emoji, titulo, descricao, ativo, onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.opcao, ativo && styles.opcaoAtiva, pressed && styles.pressionado]}
+    >
+      <View style={[styles.opcaoIcone, ativo && styles.opcaoIconeAtivo]}>
+        <Text style={styles.opcaoEmoji}>{emoji}</Text>
+      </View>
+      <View style={styles.opcaoTextos}>
+        <Text style={styles.opcaoTitulo}>{titulo}</Text>
+        <Text style={styles.opcaoDescricao}>{descricao}</Text>
+      </View>
+      <View style={[styles.radio, ativo && styles.radioAtivo]}>
+        {ativo ? <View style={styles.radioPonto} /> : null}
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: cores.fundo,
+    backgroundColor: cores.primariaEscura,
   },
-  conteudo: {
-    flex: 1,
-    padding: ESPACO,
+  topo: {
+    alignItems: 'center',
+    paddingTop: 36,
+    paddingBottom: 40,
+    paddingHorizontal: ESPACO,
+  },
+  logo: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: cores.primaria,
+    borderWidth: 4,
+    borderColor: cores.destaque,
     justifyContent: 'center',
+    alignItems: 'center',
   },
-  titulo: {
+  logoEmoji: {
+    fontSize: 38,
+  },
+  nomeApp: {
+    marginTop: 12,
     fontSize: 24,
     fontWeight: '800',
+    color: cores.branco,
+    letterSpacing: 0.5,
+  },
+  subtituloTopo: {
+    marginTop: 4,
+    fontSize: 14,
+    color: cores.destaque,
+  },
+  corpo: {
+    flex: 1,
+    backgroundColor: cores.fundo,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    padding: 24,
+    paddingTop: 28,
+  },
+  rotulo: {
+    fontSize: 14,
+    fontWeight: '700',
     color: cores.texto,
-    marginBottom: 20,
+    marginBottom: 10,
   },
   opcao: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: cores.card,
+    borderRadius: 18,
     borderWidth: 2,
     borderColor: cores.borda,
-    borderRadius: 16,
-    padding: ESPACO,
+    padding: 14,
     marginBottom: 12,
+    shadowColor: cores.primariaEscura,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
   opcaoAtiva: {
     borderColor: cores.primaria,
+    backgroundColor: '#FBF5EE',
+  },
+  pressionado: {
+    opacity: 0.85,
+  },
+  opcaoIcone: {
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: cores.fundo,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  opcaoIconeAtivo: {
+    backgroundColor: cores.card,
   },
   opcaoEmoji: {
-    fontSize: 30,
-    marginRight: 14,
+    fontSize: 26,
   },
   opcaoTextos: {
     flex: 1,
+    marginLeft: 12,
+    marginRight: 10,
   },
   opcaoTitulo: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
     color: cores.texto,
   },
   opcaoDescricao: {
     marginTop: 2,
-    fontSize: 14,
+    fontSize: 13,
+    lineHeight: 18,
     color: cores.textoSuave,
   },
-  campo: {
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: cores.borda,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  radioAtivo: {
+    borderColor: cores.primaria,
+  },
+  radioPonto: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: cores.primaria,
+  },
+  blocoSenha: {
     marginTop: 8,
+  },
+  campoLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: cores.card,
     borderWidth: 1,
     borderColor: cores.borda,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+  },
+  campoErro: {
+    borderColor: cores.perigo,
+  },
+  campo: {
+    flex: 1,
+    paddingVertical: 13,
     fontSize: 16,
     color: cores.texto,
   },
+  mostrar: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: cores.primaria,
+  },
+  erro: {
+    marginTop: 6,
+    fontSize: 13,
+    fontWeight: '600',
+    color: cores.perigo,
+  },
   rodape: {
+    backgroundColor: cores.fundo,
     paddingHorizontal: 24,
     paddingBottom: 16,
   },

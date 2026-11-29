@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
+import ModalAviso from '../components/ModalAviso';
 import StatusMessage from '../components/StatusMessage';
 import { precoDoProduto, useCarrinho } from '../context/CarrinhoContext';
 import { usePedidos } from '../context/PedidosContext';
@@ -13,6 +14,10 @@ export default function CarrinhoScreen({ navigation }) {
   const { itens, total, alterarQuantidade, remover, limpar } = useCarrinho();
   const { endereco, salvarEndereco, registrarPedido } = usePedidos();
   const [erros, setErros] = useState({});
+  const [avisoEndereco, setAvisoEndereco] = useState(false);
+  const [confirmarVisivel, setConfirmarVisivel] = useState(false);
+  const [sucessoVisivel, setSucessoVisivel] = useState(false);
+  const scrollRef = useRef(null);
 
   function mudarCampo(campo, texto) {
     salvarEndereco((atual) => ({ ...atual, [campo]: texto }));
@@ -31,24 +36,57 @@ export default function CarrinhoScreen({ navigation }) {
 
   function finalizar() {
     if (!validarEndereco()) {
-      Alert.alert('Endereço incompleto', 'Preencha rua, número e bairro para entregar o pedido.');
+      // Mostra o aviso no próprio formulário e leva a tela até ele
+      setAvisoEndereco(true);
+      scrollRef.current?.scrollToEnd({ animated: true });
       return;
     }
-    Alert.alert('Confirmar pedido?', `Total de ${formatarPreco(total)}, entregue em ${endereco.rua}, ${endereco.numero}.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Confirmar',
-        onPress: () => {
-          registrarPedido({ itens, total, endereco });
-          limpar();
-          Alert.alert('Pedido feito! ☕', 'Você pode acompanhar o pedido na aba Pedidos.', [
-            { text: 'Ver pedidos', onPress: () => navigation.navigate('Pedidos') },
-            { text: 'OK' },
-          ]);
-        },
-      },
-    ]);
+    setAvisoEndereco(false);
+    setConfirmarVisivel(true);
   }
+
+  function confirmarPedido() {
+    registrarPedido({ itens, total, endereco });
+    limpar();
+    setConfirmarVisivel(false);
+    setSucessoVisivel(true);
+  }
+
+  // Modais ficam fora do retorno condicional: ao confirmar, o carrinho esvazia
+  // e a tela troca para o estado vazio, mas o aviso de sucesso precisa continuar visível
+  const modais = (
+    <>
+      <ModalAviso
+        visivel={confirmarVisivel}
+        emoji="🧾"
+        titulo="Confirmar pedido?"
+        mensagem={`Total de ${formatarPreco(total)}, entregue em ${endereco.rua}, ${endereco.numero} (${endereco.bairro}).`}
+        botoes={[
+          { texto: 'Confirmar pedido', onPress: confirmarPedido },
+          { texto: 'Voltar', secundario: true, onPress: () => setConfirmarVisivel(false) },
+        ]}
+        onFechar={() => setConfirmarVisivel(false)}
+      />
+
+      <ModalAviso
+        visivel={sucessoVisivel}
+        emoji="☕"
+        titulo="Pedido feito!"
+        mensagem="Seu pedido foi registrado. Você pode acompanhar na aba Pedidos."
+        botoes={[
+          {
+            texto: 'Ver pedidos',
+            onPress: () => {
+              setSucessoVisivel(false);
+              navigation.navigate('Pedidos');
+            },
+          },
+          { texto: 'Fechar', secundario: true, onPress: () => setSucessoVisivel(false) },
+        ]}
+        onFechar={() => setSucessoVisivel(false)}
+      />
+    </>
+  );
 
   if (itens.length === 0) {
     return (
@@ -58,13 +96,14 @@ export default function CarrinhoScreen({ navigation }) {
           titulo="Seu carrinho está vazio"
           mensagem="Escolha um item no cardápio e toque em Adicionar ao carrinho."
         />
+        {modais}
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.tela} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.conteudo}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.conteudo}>
         <Text style={styles.tituloSecao}>Seus itens</Text>
         {itens.map(({ produto, quantidade }) => (
           <View key={produto.id} style={styles.cartao}>
@@ -94,6 +133,13 @@ export default function CarrinhoScreen({ navigation }) {
         ))}
 
         <Text style={styles.tituloSecao}>Endereço de entrega</Text>
+        {avisoEndereco && (
+          <View style={styles.avisoBanner}>
+            <Text style={styles.avisoTexto}>
+              Falta preencher o endereço. Veja os campos marcados em vermelho.
+            </Text>
+          </View>
+        )}
         <View style={styles.cartao}>
           <View style={styles.formulario}>
             <Campo
@@ -141,6 +187,7 @@ export default function CarrinhoScreen({ navigation }) {
         </View>
         <CustomButton titulo="Finalizar pedido" onPress={finalizar} style={styles.botaoFinalizar} />
       </View>
+      {modais}
     </SafeAreaView>
   );
 }
@@ -286,6 +333,19 @@ const styles = StyleSheet.create({
   erro: {
     marginTop: 4,
     fontSize: 12,
+    color: cores.perigo,
+  },
+  avisoBanner: {
+    backgroundColor: '#FDECEC',
+    borderLeftWidth: 4,
+    borderLeftColor: cores.perigo,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  avisoTexto: {
+    fontSize: 14,
+    fontWeight: '600',
     color: cores.perigo,
   },
   rodape: {
