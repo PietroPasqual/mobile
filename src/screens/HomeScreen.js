@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useLarguraTela } from '../utils/larguraTela';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import Icone from '../components/Icone';
 import ProductCard from '../components/ProductCard';
@@ -16,9 +17,9 @@ export default function HomeScreen({ navigation }) {
   const { itens, total, quantidadeTotal, adicionar } = useCarrinho();
   const alturaAbas = useBottomTabBarHeight();
 
-  const { width } = useWindowDimensions();
+  const largura = useLarguraTela();
   // 2 colunas: tira o espaço das laterais e o espaço do meio, divide por 2
-  const larguraCard = (width - ESPACO * 3) / 2;
+  const larguraCard = (largura - ESPACO * 3) / 2;
 
   // Micros que pertencem à macro escolhida
   const microsDaMacro = categoriasMicro.filter((micro) => micro.macroId === macroSelecionada);

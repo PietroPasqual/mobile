@@ -5,7 +5,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,13 +15,14 @@ import { useCarrinho } from '../context/CarrinhoContext';
 import { categoriasMicro } from '../data/cardapio';
 import { cores, ESPACO } from '../theme/colors';
 import { formatarPreco } from '../utils/formatarPreco';
+import { useLarguraTela } from '../utils/larguraTela';
 
 // Tela 3 — Detalhe do item
 export default function DetailScreen({ route, navigation }) {
   // O produto chega pela navegação: navigation.navigate('Detalhe', { produto })
   const { produto } = route.params;
   const [quantidade, setQuantidade] = useState(1);
-  const { width } = useWindowDimensions();
+  const largura = useLarguraTela();
   const { adicionar } = useCarrinho();
   const [modalVisivel, setModalVisivel] = useState(false);
 
@@ -56,7 +56,7 @@ export default function DetailScreen({ route, navigation }) {
       <ScrollView>
         <Image
           source={{ uri: produto.imagem }}
-          style={[styles.imagem, { height: Math.min(width * 0.8, 420) }]}
+          style={[styles.imagem, { height: Math.min(largura * 0.8, 420) }]}
         />
 
         <View style={styles.conteudo}>
